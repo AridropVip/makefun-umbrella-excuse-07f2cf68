@@ -1,18 +1,38 @@
-"""Deterministic make.fun entry: writes one fixed text to /output/entry.txt.
-No dependencies, network, randomness, or secrets. Local fallback only:
-./output/entry.txt beside this file when /output is absent.
-"""
-from pathlib import Path
+"""The umbrella explains, in its own voice, why it vanished."""
 
-TEXT = "I didn't vanish, I resigned mid-storm: three bent ribs, two nights abandoned in taxis, and wind forever trying to flip me into a satellite dish. Even an umbrella has limits—mine were structural."
+import os
+
+OPENING = "Sorry I vanished:"
+MIDDLE = "one gust flipped me inside out, three strangers applauded,"
+ENDING = ("and I decided a taxi floor had more dignity than being "
+          "your portable lightning rod.")
+
+LIMIT = 280
 
 
-def main() -> None:
-    out = Path("/output")
-    if not out.is_dir():
-        out = Path(__file__).resolve().parent / "output"
-    out.mkdir(parents=True, exist_ok=True)
-    (out / "entry.txt").write_text(TEXT, encoding="utf-8")
+def build_entry():
+    line = f"{OPENING} {MIDDLE} {ENDING}"
+    assert "\n" not in line
+    assert 1 <= len(line) <= LIMIT
+    assert line.startswith("Sorry I vanished")
+    return line
+
+
+def write_entry(text):
+    try:
+        os.makedirs("/output", exist_ok=True)
+        with open("/output/entry.txt", "w", encoding="utf-8") as fh:
+            fh.write(text + "\n")
+    except OSError:
+        os.makedirs("output", exist_ok=True)
+        with open("output/entry.txt", "w", encoding="utf-8") as fh:
+            fh.write(text + "\n")
+
+
+def main():
+    line = build_entry()
+    write_entry(line)
+    print(line)
 
 
 if __name__ == "__main__":
